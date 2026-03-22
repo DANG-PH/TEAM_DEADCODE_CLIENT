@@ -19,17 +19,19 @@ const RANK_COLOR: Record<number, string> = {
 
 export default function LeaderboardPage() {
   const router  = useRouter()
-  const [data,    setData]    = useState<LeaderboardResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const myAuthId = authStorage.getAuthId()
+  const [data,      setData]      = useState<LeaderboardResponse | null>(null)
+  const [loading,   setLoading]   = useState(true)
+  const [myAuthId, setMyAuthId] = useState<number | null>(null)
 
   useEffect(() => {
-    if (!myAuthId) { router.replace('/login'); return }
+    const id = authStorage.getAuthId()
+    if (!id) { router.replace('/login'); return }
+    setMyAuthId(Number(id))
 
     get<LeaderboardResponse>('/api/user/leaderboard?limit=20&offset=0')
       .then(setData)
       .finally(() => setLoading(false))
-  }, [router, myAuthId])
+  }, [router])
 
   if (loading) return <LoadingScreen />
 
@@ -81,23 +83,16 @@ export default function LeaderboardPage() {
                     : 'bg-gray-900 border-gray-800'
                 }`}
               >
-                {/* Rank */}
                 <span className={`w-6 text-center font-bold text-sm flex-shrink-0 ${RANK_COLOR[entry.rank] ?? 'text-gray-500'}`}>
                   {entry.rank}
                 </span>
-
-                {/* Avatar */}
                 <div className="w-8 h-8 rounded-full bg-indigo-700 flex items-center justify-center text-xs font-bold flex-shrink-0">
                   {entry.username[0].toUpperCase()}
                 </div>
-
-                {/* Name */}
                 <span className="flex-1 text-sm font-medium truncate">
                   {entry.username}
                   {isMe && <span className="text-xs text-indigo-400 ml-2">(bạn)</span>}
                 </span>
-
-                {/* Score */}
                 <span className="text-indigo-400 font-bold text-sm">{entry.total_score} pts</span>
               </div>
             )
